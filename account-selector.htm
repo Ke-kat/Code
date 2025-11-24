@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Account Selector – Ke's Money System</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :focus { outline: 3px solid #6ba4ff; outline-offset: 2px; }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f7;
+      margin: 0;
+      padding: 24px;
+      color: #222;
+    }
+    .app {
+      max-width: 800px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 24px 24px 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+    }
+    h1 { margin-top: 0; font-size: 1.5rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; }
+    .full-width { grid-column: 1 / -1; }
+    label { font-weight: 600; display: block; margin-bottom: 4px; font-size: 0.92rem; }
+    input[type="text"], input[type="number"], select {
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #ddd; font-size: 0.95rem; box-sizing: border-box;
+    }
+    .checkbox-group { display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.9rem; }
+    .checkbox-group label { font-weight: 500; display: flex; align-items: center; gap: 6px; }
+    button { margin-top: 12px; padding: 10px 16px; border-radius: 999px; border: none; cursor: pointer; font-size: 0.98rem; font-weight: 600; background: #222; color: #fff; }
+    .result { margin-top: 24px; padding: 16px 18px; border-radius: 10px; background: #f0f4ff; border: 1px solid #d0dcff; }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 0.75rem; margin-right: 6px; margin-bottom: 4px; background: #e5e7eb; }
+    .account-name { font-weight: 700; }
+    .account-code { font-weight: 600; font-size: 0.9rem; opacity: 0.8; }
+    .rules-list { margin-top: 8px; padding-left: 18px; font-size: 0.9rem; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1 id="pageTitle">Which Account Should I Use?</h1>
+      <p style="font-size:0.95rem; margin-bottom:1.25rem;">Answer a few questions and this will suggest the account from your system (Checking A–E, Travel, HYSA, or investing).</p>
+    </header>
+
+    <main id="main" aria-labelledby="pageTitle">
+      <form id="selectorForm" class="grid" aria-describedby="formHelp">
+        <p id="formHelp" class="full-width" style="margin:0 0 8px 0; font-size:0.92rem; color:#444;">Provide as many details as you'd like — description, amount, and frequency help improve suggestions.</p>
+
+        <div class="full-width">
+          <label for="description">Expense description</label>
+          <input id="description" name="description" type="text" placeholder="Example: Oil change, massage, Chewy autoship, girls night dinner" autofocus>
+        </div>
+
+        <div>
+          <label for="amount">Amount (optional)</label>
+          <input id="amount" name="amount" type="number" step="0.01" inputmode="decimal" placeholder="0.00" aria-label="Amount in dollars">
+        </div>
+
+        <div>
+          <label for="baseCategory">Main type of expense</label>
+          <select id="baseCategory" name="baseCategory">
+            <option value="">Select one</option>
+            <option value="bill">Bill (mortgage, utilities, car note, phones, loans)</option>
+            <option value="subscription">Subscription / membership / auto-renew</option>
+            <option value="household">Household supply (groceries, gas, basics)</option>
+            <option value="lifestyle">Lifestyle / fun / personal</option>
+            <option value="maintenance">Car / home maintenance, repairs</option>
+            <option value="medical">Medical / health</option>
+            <option value="pet">Pet expense</option>
+            <option value="travel">Travel cost</option>
+            <option value="investing">Intentional investing</option>
+            <option value="other">Other / not sure</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="recurring">How often does this happen?</label>
+          <select id="recurring" name="recurring">
+            <option value="oneoff">One time / irregular</option>
+            <option value="monthly">Monthly</option>
+            <option value="annual">Once a year or less</option>
+          </select>
+        </div>
+
+        <fieldset id="medicalDetails" class="" style="border:none; padding:0; margin:0">
+          <legend style="font-weight:600; margin-bottom:6px">Medical / FSA details</legend>
+          <div class="checkbox-group">
+            <label for="isMedical"><input type="checkbox" id="isMedical" name="isMedical"> This is medical / wellness related</label>
+            <label for="isFsaEligible"><input type="checkbox" id="isFsaEligible" name="isFsaEligible"> FSA reimbursable</label>
+          </div>
+        </fieldset>
+
+        <fieldset id="extraFlags" class="" style="border:none; padding:0; margin:0">
+          <legend style="font-weight:600; margin-bottom:6px">Extra flags</legend>
+          <div class="checkbox-group">
+            <label for="isPet"><input type="checkbox" id="isPet" name="isPet"> Pet related</label>
+            <label for="isSelfCare"><input type="checkbox" id="isSelfCare" name="isSelfCare"> Self care (massage, etc)</label>
+            <label for="isTrip"><input type="checkbox" id="isTrip" name="isTrip"> Part of a trip / travel</label>
+          </div>
+        </fieldset>
+
+        <div class="full-width">
+          <div style="display:flex; gap:12px; align-items:center">
+            <button id="suggestBtn" type="submit" aria-controls="result">Suggest account</button>
+            <button id="clearBtn" type="button">Clear</button>
+          </div>
+        </div>
+      </form>
+
+      <section id="result" class="result" role="status" aria-live="polite" aria-atomic="true" style="display:none;" tabindex="-1"></section>
+    </main>
+  </div>
+
+  <script>
+    const form = document.getElementById('selectorForm');
+    const resultDiv = document.getElementById('result');
+    const clearBtn = document.getElementById('clearBtn');
+
+    function buildResult(accountCode, accountName, description, tags, explanation, rules) {
+      let html = '';
+      html += '<h2>Suggested account</h2>';
+      html += '<p><span class="account-code">' + accountCode + '</span><br>';
+      html += '<span class="account-name">' + accountName + '</span></p>';
+      if (description) html += '<p><strong>Expense:</strong> ' + description + '</p>';
+      if (tags.length) {
+        html += '<p>' + tags.map(t => '<span class="tag">' + t + '</span>').join(' ') + '</p>';
+      }
+      if (explanation.length) html += '<p style="margin-top:8px; font-size:0.95rem;">' + explanation.join(' ') + '</p>';
+      if (rules.length) {
+        html += '<p style="margin-top:8px; font-size:0.9rem;">' + '<strong>Rules applied:</strong></p><ul class="rules-list">' + rules.map(r => '<li>' + r + '</li>').join('') + '</ul>';
+      }
+      return html;
+    }
+
+    function suggestAccount(values) {
+      const { description, baseCategory, recurring, isMedical, isFsaEligible, isPet, isSelfCare, isTrip } = values;
+      let accountCode = '';
+      let accountName = '';
+      let explanation = [];
+      let tags = [];
+      let rules = [];
+
+      const isClearlyFun = baseCategory === 'lifestyle' || (!isMedical && isSelfCare && !isFsaEligible);
+
+      if (isTrip || baseCategory === 'travel') {
+        accountCode = 'Travel Savings';
+        accountName = 'Savings (Travel Fund)';
+        explanation.push('This is part of a trip or travel, so it should come from your dedicated Travel Fund, not your daily checking.');
+        tags.push('Travel');
+        rules.push('Travel expenses are always paid from the Travel Fund, not checking.');
+      } else if (baseCategory === 'investing') {
+        accountCode = 'Brokerage';
+        accountName = 'Brokerage (VOO / investing)';
+        explanation.push('You marked this as investing, so it belongs in your brokerage, not in any checking account.');
+        tags.push('Investing');
+        rules.push('Dedicated investing transactions use your brokerage, not checking.');
+      } else if (isMedical && isFsaEligible && recurring !== 'monthly' && !isClearlyFun) {
+        accountCode = 'Checking E';
+        accountName = 'Maintenance + Irregular';
+        explanation.push('This is medical/wellness, FSA reimbursable, not monthly, and not pure fun. That matches your rule for Checking E.');
+        tags.push('Medical', 'FSA eligible', 'Irregular');
+        rules.push('If it meets ALL THREE: FSA reimbursable, not predictable/monthly, and not purely fun → use Checking E (Maintenance + Irregular).');
+      } else if (isMedical && isFsaEligible && recurring === 'monthly') {
+        accountCode = 'Checking B';
+        accountName = 'Subscriptions + Annual Fees';
+        explanation.push('This is medical and FSA eligible, but it is monthly and predictable, so it behaves like a subscription. Use Checking B and file for FSA reimbursement.');
+        tags.push('Medical', 'FSA eligible', 'Monthly');
+        rules.push('Monthly, predictable FSA-eligible costs behave like subscriptions and belong in Checking B.');
+      } else if (isMedical && !isFsaEligible) {
+        accountCode = 'Checking E';
+        accountName = 'Maintenance + Irregular';
+        explanation.push('This is medical but not FSA-eligible, so it belongs with other irregular health and life costs in Checking E.');
+        tags.push('Medical', 'Non FSA');
+        rules.push('Non-FSA medical and health maintenance costs go in Checking E.');
+      } else if (isPet && recurring === 'monthly') {
+        accountCode = 'Checking B';
+        accountName = 'Subscriptions + Annual Fees';
+        explanation.push('This is a monthly pet cost that behaves like a subscription, so it belongs in Checking B.');
+        tags.push('Pet', 'Monthly');
+        rules.push('Recurring pet costs (autoship, monthly meds) are treated like subscriptions in Checking B.');
+      } else if (isPet && recurring !== 'monthly') {
+        accountCode = 'Checking E';
+        accountName = 'Maintenance + Irregular';
+        explanation.push('This is an irregular pet cost, so it belongs with maintenance and life-happens expenses in Checking E.');
+        tags.push('Pet', 'Irregular');
+        rules.push('Irregular pet vet/med costs belong in Checking E.');
+      } else if (baseCategory === 'bill') {
+        accountCode = 'Checking A';
+        accountName = 'Core Bills';
+        explanation.push('This is a core bill like mortgage, utilities, car note, or a loan, so it belongs in Checking A.');
+        tags.push('Core bill');
+        rules.push('Fixed, essential monthly obligations live in Checking A.');
+      } else if (baseCategory === 'subscription' || recurring === 'monthly' || recurring === 'annual') {
+        accountCode = 'Checking B';
+        accountName = 'Subscriptions + Annual Fees';
+        explanation.push('This looks like a recurring or annual charge, so it belongs with your subscriptions and annual fees in Checking B.');
+        tags.push('Recurring');
+        rules.push('Any predictable monthly or annual charge that is not clearly bills/household/lifestyle goes to Checking B.');
+      } else if (baseCategory === 'household') {
+        accountCode = 'Checking C';
+        accountName = 'Household Supply';
+        explanation.push('This looks like groceries, gas, or household basics, so it belongs in Checking C.');
+        tags.push('Household');
+        rules.push('Groceries, gas, and basic household supplies are paid from Checking C.');
+      } else if (baseCategory === 'lifestyle' || isSelfCare) {
+        accountCode = 'Checking D';
+        accountName = 'Lifestyle';
+        explanation.push('This is lifestyle or self care that is not going through FSA, so it belongs in your Lifestyle account (Checking D).');
+        tags.push('Lifestyle');
+        rules.push('Fun, joy, and non-FSA self-care come from Checking D.');
+      } else if (baseCategory === 'maintenance') {
+        accountCode = 'Checking E';
+        accountName = 'Maintenance + Irregular';
+        explanation.push('This is a maintenance or irregular life cost, so it belongs in Checking E.');
+        tags.push('Maintenance');
+        rules.push('Car/home maintenance and irregular life costs live in Checking E.');
+      } else {
+        accountCode = 'Checking E';
+        accountName = 'Maintenance + Irregular';
+        explanation.push('This does not fit clearly in bills, subscriptions, household, or lifestyle. Treat it as an irregular cost and use Checking E.');
+        tags.push('Fallback');
+        rules.push('When in doubt (and it’s not travel, investing, or a clear bill/household/lifestyle cost), use Checking E as the safe catch-all.');
+      }
+
+      return { accountCode, accountName, explanation, tags, rules };
+    }
+
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      const data = new FormData(form);
+      const values = {
+        description: (data.get('description') || '').trim(),
+        baseCategory: data.get('baseCategory') || '',
+        recurring: data.get('recurring') || 'oneoff',
+        isMedical: data.get('isMedical') === 'on',
+        isFsaEligible: data.get('isFsaEligible') === 'on',
+        isPet: data.get('isPet') === 'on',
+        isSelfCare: data.get('isSelfCare') === 'on',
+        isTrip: data.get('isTrip') === 'on'
+      };
+
+      const decision = suggestAccount(values);
+      resultDiv.innerHTML = buildResult(decision.accountCode, decision.accountName, values.description, decision.tags, decision.explanation, decision.rules);
+      resultDiv.style.display = 'block';
+      resultDiv.focus();
+    });
+
+    clearBtn.addEventListener('click', function () {
+      form.reset();
+      resultDiv.style.display = 'none';
+      resultDiv.innerHTML = '';
+      document.getElementById('description').focus();
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        resultDiv.style.display = 'none';
+        resultDiv.innerHTML = '';
+      }
+    });
+  </script>
+</body>
+</html>
