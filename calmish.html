@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Calmish - Modern Apothecary</title>
+  <!-- EmailJS SDK — used to send order notification emails client-side -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; }
@@ -501,6 +503,43 @@
 </div><!-- /app -->
 
 <script>
+  // ─────────────────────────────────────────────────────────────
+  //  NOTIFICATION CONFIG  —  fill these in to enable alerts
+  // ─────────────────────────────────────────────────────────────
+  //
+  //  EMAIL via EmailJS (free · 200 emails/month)
+  //  1. Sign up at https://emailjs.com
+  //  2. Add an Email Service (Gmail, Outlook, etc.) → copy Service ID
+  //  3. Create an Email Template with these variables:
+  //       {{order_id}}  {{customer_name}}  {{customer_email}}
+  //       {{customer_phone}}  {{shipping}}  {{items}}  {{total}}
+  //     Copy the Template ID.
+  //  4. Go to Account → Public Key and copy it.
+  //  5. Set enabled: true and fill in the four fields below.
+  //
+  //  SMS via TextBelt (https://textbelt.com)
+  //  • Free tier: use apiKey 'textbelt' — limited to 1 SMS per day.
+  //  • Paid tier: buy credits at textbelt.com and use your real API key.
+  //  • toPhone must include country code, e.g. '+15550001234'
+  //  • Set enabled: true and fill in apiKey + toPhone.
+  // ─────────────────────────────────────────────────────────────
+  const NOTIFY = {
+    email: {
+      enabled:    false,
+      serviceId:  'YOUR_EMAILJS_SERVICE_ID',
+      templateId: 'YOUR_EMAILJS_TEMPLATE_ID',
+      publicKey:  'YOUR_EMAILJS_PUBLIC_KEY',
+      toEmail:    'you@yourdomain.com'
+    },
+    sms: {
+      enabled:  false,
+      apiKey:   'textbelt',        // replace with your paid key for higher volume
+      toPhone:  '+15550001234'     // your phone number (store owner)
+    }
+  };
+
+  // ─────────────────────────────────────────────────────────────
+
   const products = {
     1: { name: "Gallon Kool Aid", price: 175.00 },
     2: { name: "Kool Aid Single Pouch", price: 20.00 },
@@ -557,7 +596,50 @@
     localStorage.setItem('calmish_orders', JSON.stringify(orders));
   }
 
-  document.getElementById('order-form').addEventListener('submit', function(e) {
+  async function sendEmailNotification(order) {
+    if (!NOTIFY.email.enabled) return { ok: false, reason: 'disabled' };
+    try {
+      emailjs.init({ publicKey: NOTIFY.email.publicKey });
+      await emailjs.send(NOTIFY.email.serviceId, NOTIFY.email.templateId, {
+        order_id:       order.order_id,
+        customer_name:  order.customer_name,
+        customer_email: order.email,
+        customer_phone: order.phone,
+        shipping:       `${order.shipping_address}, ${order.city}, ${order.state} ${order.zip_code}`,
+        items:          order.items,
+        total:          `$${order.total.toFixed(2)}`,
+        to_email:       NOTIFY.email.toEmail
+      });
+      return { ok: true };
+    } catch (err) {
+      console.warn('EmailJS error:', err);
+      return { ok: false, reason: err.text || err.message || 'unknown' };
+    }
+  }
+
+  async function sendSmsNotification(order) {
+    if (!NOTIFY.sms.enabled) return { ok: false, reason: 'disabled' };
+    const message =
+      `New Calmish Order ${order.order_id}\n` +
+      `From: ${order.customer_name} (${order.phone})\n` +
+      `Items: ${order.items}\n` +
+      `Total: $${order.total.toFixed(2)}\n` +
+      `Ship to: ${order.shipping_address}, ${order.city}, ${order.state} ${order.zip_code}`;
+    try {
+      const res = await fetch('https://textbelt.com/text', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone: NOTIFY.sms.toPhone, message, key: NOTIFY.sms.apiKey })
+      });
+      const data = await res.json();
+      return data.success ? { ok: true } : { ok: false, reason: data.error };
+    } catch (err) {
+      console.warn('TextBelt error:', err);
+      return { ok: false, reason: err.message };
+    }
+  }
+
+  document.getElementById('order-form').addEventListener('submit', async function(e) {
     e.preventDefault();
 
     const itemsList = [];
@@ -583,23 +665,34 @@
     submitBtn.textContent = 'PROCESSING ORDER...';
 
     const order = {
-      order_id: `CALM-${Date.now()}`,
-      customer_name: document.getElementById('customer-name').value.trim(),
-      email: document.getElementById('customer-email').value.trim(),
-      phone: document.getElementById('customer-phone').value.trim(),
+      order_id:         `CALM-${Date.now()}`,
+      customer_name:    document.getElementById('customer-name').value.trim(),
+      email:            document.getElementById('customer-email').value.trim(),
+      phone:            document.getElementById('customer-phone').value.trim(),
       shipping_address: document.getElementById('shipping-address').value.trim(),
-      city: document.getElementById('city').value.trim(),
-      state: document.getElementById('state').value.trim(),
-      zip_code: document.getElementById('zip-code').value.trim(),
-      items: itemsList.join(', '),
-      total: total,
-      timestamp: new Date().toISOString()
+      city:             document.getElementById('city').value.trim(),
+      state:            document.getElementById('state').value.trim(),
+      zip_code:         document.getElementById('zip-code').value.trim(),
+      items:            itemsList.join(', '),
+      total,
+      timestamp:        new Date().toISOString()
     };
 
-    // Save to localStorage as a fallback persistence layer
+    // Always save locally first as backup
     saveOrderLocally(order);
 
-    // Show success
+    // Fire notifications in parallel; don't block success on either
+    const [emailResult, smsResult] = await Promise.all([
+      sendEmailNotification(order),
+      sendSmsNotification(order)
+    ]);
+
+    if (NOTIFY.email.enabled && !emailResult.ok)
+      console.warn('Email notification failed:', emailResult.reason);
+    if (NOTIFY.sms.enabled && !smsResult.ok)
+      console.warn('SMS notification failed:', smsResult.reason);
+
+    // Show success to customer
     successMsg.style.display = 'block';
     successMsg.style.background = '#B8860B';
     successMsg.innerHTML = `
