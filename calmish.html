@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calmish - Modern Apothecary</title>
+  <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #FAF7F2;
+      color: #2C3E2D;
+      font-family: Inter, sans-serif;
+      font-size: 16px;
+    }
+
+    /* Layout */
+    .app { max-width: 1400px; margin: 0 auto; padding: 48px 32px; }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 64px;
+      border-bottom: 2px solid #2C5530;
+      padding-bottom: 32px;
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    header h1 {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      margin: 0;
+      color: #2C5530;
+    }
+    header p {
+      font-size: 18px;
+      font-weight: 300;
+      letter-spacing: 2px;
+      margin: 0;
+      opacity: 0.8;
+    }
+
+    /* Product Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 48px;
+      margin-bottom: 64px;
+    }
+
+    /* Product Section */
+    .product-section {
+      background: #FFFFFF;
+      border: 1px solid #2C5530;
+      padding: 32px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid #B8860B;
+      padding-bottom: 16px;
+    }
+    .section-header h2 {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin: 0;
+      color: #2C5530;
+    }
+
+    /* Product Item */
+    .product-item {
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #FAF7F2;
+    }
+    .product-item:last-child { border-bottom: none; margin-bottom: 0; }
+    .product-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 8px;
+    }
+    .product-name {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 18px;
+      font-weight: 400;
+      margin: 0;
+    }
+    .product-price {
+      font-size: 16px;
+      font-weight: 500;
+      color: #B8860B;
+      white-space: nowrap;
+      margin-left: 12px;
+    }
+    .product-desc {
+      font-size: 14px;
+      font-weight: 300;
+      margin: 0 0 12px 0;
+      opacity: 0.7;
+      line-height: 1.4;
+    }
+
+    /* Quantity Controls */
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .qty-btn {
+      background: #2C5530;
+      color: white;
+      border: none;
+      width: 28px;
+      height: 28px;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      font-family: Inter, sans-serif;
+    }
+    .qty-btn:hover { background: #1e3d23; }
+    .qty-display {
+      font-size: 14px;
+      min-width: 24px;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    /* Order Summary */
+    .order-summary {
+      background: #FFFFFF;
+      border: 2px solid #2C5530;
+      padding: 40px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+    .summary-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      justify-content: center;
+    }
+    .summary-header h3 {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      margin: 0;
+      color: #2C5530;
+    }
+    .order-items {
+      margin-bottom: 32px;
+      min-height: 60px;
+    }
+    .order-item-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+    .order-empty {
+      font-size: 16px;
+      opacity: 0.6;
+      text-align: center;
+    }
+    .order-total-row {
+      border-top: 2px solid #B8860B;
+      padding-top: 24px;
+      margin-bottom: 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .total-label {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .total-amount {
+      font-family: 'Libre Baskerville', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: #B8860B;
+    }
+
+    /* Form */
+    #order-form label {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+    #order-form input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #2C5530;
+      font-family: Inter, sans-serif;
+      font-size: 16px;
+      color: #2C3E2D;
+      background: #FAF7F2;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    #order-form input:focus { border-color: #B8860B; }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group:last-child { margin-bottom: 0; }
+    .address-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 16px;
+    }
+    .address-section {
+      margin-bottom: 24px;
+    }
+    .address-section h4 {
+      margin: 0 0 16px 0;
+      font-family: 'Libre Baskerville', serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    #submit-btn {
+      width: 100%;
+      background: #2C5530;
+      color: white;
+      border: none;
+      padding: 16px;
+      font-family: 'Libre Baskerville', serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      cursor: pointer;
+      transition: background 0.3s;
+      margin-top: 8px;
+    }
+    #submit-btn:hover { background: #1e3d23; }
+    #submit-btn:disabled { background: #888; cursor: not-allowed; }
+
+    /* Messages */
+    .success-message {
+      display: none;
+      padding: 20px;
+      margin-top: 20px;
+      color: white;
+      line-height: 1.6;
+    }
+    .success-message h4 {
+      margin: 0 0 12px 0;
+      font-family: 'Libre Baskerville', serif;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .success-message p { margin: 0 0 8px 0; }
+    .success-message p:last-child { margin: 0; font-size: 14px; opacity: 0.9; }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: white;
+      padding: 12px 24px;
+      z-index: 1000;
+      font-family: Inter, sans-serif;
+      font-size: 14px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      pointer-events: none;
+    }
+
+    /* Leaf icon */
+    .leaf { opacity: 0.6; flex-shrink: 0; }
+
+    /* Responsive */
+    @media (max-width: 640px) {
+      .app { padding: 32px 16px; }
+      header h1 { font-size: 32px; }
+      .address-grid { grid-template-columns: 1fr; }
+      .order-summary { padding: 24px 16px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <svg class="leaf" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C8 2 5 5 5 9c0 4 3 7 7 7s7-3 7-7c0-4-3-7-7-7z"/><path d="M12 16c-2 0-4-1-5-3"/></svg>
+      <h1>CALMISH</h1>
+      <svg class="leaf" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C8 2 5 5 5 9c0 4 3 7 7 7s7-3 7-7c0-4-3-7-7-7z"/><path d="M12 16c-2 0-4-1-5-3"/></svg>
+    </div>
+    <p>Potency. Peace. Period.</p>
+  </header>
+
+  <!-- Product Grid -->
+  <div class="product-grid">
+
+    <!-- Infusions & Elixirs -->
+    <section class="product-section">
+      <div class="section-header">
+        <svg class="leaf" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C8 2 5 5 5 9c0 4 3 7 7 7s7-3 7-7c0-4-3-7-7-7z"/><path d="M12 16c-2 0-4-1-5-3"/></svg>
+        <h2>INFUSIONS &amp; ELIXIRS</h2>
+      </div>
+      <div class="product-item">
+        <div class="product-row">
+          <h3 class="product-name">Gallon Kool Aid</h3>
+          <span class="product-price">$175.00</span>
+        </div>
+        <p class="product-desc">1 Gallon refreshing fruit blend</p>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQuantity(1, -1)">−</button>
+          <span class="qty-display" id="qty-1">0</span>
+          <button class="qty-btn" onclick="updateQuantity(1, 1)">+</button>
+        </div>
+      </div>
+      <div class="product-item">
+        <div class="product-row">
+          <h3 class="product-name">Kool Aid Single Pouch</h3>
+          <span class="product-price">$20.00</span>
+        </div>
+        <p class="product-desc">8 oz individual serving</p>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQuantity(2, -1)">−</button>
+          <span class="qty-display" id="qty-2">0</span>
+          <button class="qty-btn" onclick="updateQuantity(2, 1)">+</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily Provisions -->
+    <section class="product-section">
+      <div class="section-header">
+        <svg class="leaf" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C8 2 5 5 5 9c0 4 3 7 7 7s7-3 7-7c0-4-3-7-7-7z"/><path d="M12 16c-2 0-4-1-5-3"/></svg>
+        <h2>DAILY PROVISIONS</h2>
+      </div>
+      <div class="product-item">
+        <div class="product-row">
+          <h3 class="product-name">Sugar in Raw Infused</h3>
+          <span class="product-price">$100.00</span>
+        </div>
+        <p class="product-desc">1 Liter premium raw sugar infusion</p>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQuantity(3, -1)">−</button>
+          <span class="qty-display" id="qty-3">0</span>
+          <button class="qty-btn" onclick="updateQuantity(3, 1)">+</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Hair Rituals -->
+    <section class="product-section">
+      <div class="section-header">
+        <svg class="leaf" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C8 2 5 5 5 9c0 4 3 7 7 7s7-3 7-7c0-4-3-7-7-7z"/><path d="M12 16c-2 0-4-1-5-3"/></svg>
+        <h2>HAIR RITUALS</h2>
+      </div>
+      <div class="product-item">
+        <div class="product-row">
+          <h3 class="product-name">Hair Tea</h3>
+          <span class="product-price">$15.00</span>
+        </div>
+        <p class="product-desc">4 oz nourishing herbal hair treatment</p>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQuantity(4, -1)">−</button>
+          <span class="qty-display" id="qty-4">0</span>
+          <button class="qty-btn" onclick="updateQuantity(4, 1)">+</button>
+        </div>
+      </div>
+      <div class="product-item">
+        <div class="product-row">
+          <h3 class="product-name">Hair Oil</h3>
+          <span class="product-price">$12.00</span>
+        </div>
+        <p class="product-desc">2 oz premium scalp and hair oil</p>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQuantity(5, -1)">−</button>
+          <span class="qty-display" id="qty-5">0</span>
+          <button class="qty-btn" onclick="updateQuantity(5, 1)">+</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skin Essentials -->
+    <section class="product-section">
+      <div class="section-header">
+        <svg class="leaf" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C8 2 5 5 5 9c0 4 3 7 7 7s7-3 7-7c0-4-3-7-7-7z"/><path d="M12 16c-2 0-4-1-5-3"/></svg>
+        <h2>SKIN ESSENTIALS</h2>
+      </div>
+      <div class="product-item">
+        <div class="product-row">
+          <h3 class="product-name">Mean Green Healing Lotion</h3>
+          <span class="product-price">$55.00</span>
+        </div>
+        <p class="product-desc">4 oz therapeutic healing formula</p>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQuantity(6, -1)">−</button>
+          <span class="qty-display" id="qty-6">0</span>
+          <button class="qty-btn" onclick="updateQuantity(6, 1)">+</button>
+        </div>
+      </div>
+      <div class="product-item">
+        <div class="product-row">
+          <h3 class="product-name">Mean Green Spray</h3>
+          <span class="product-price">$35.00</span>
+        </div>
+        <p class="product-desc">2 oz convenient spray application</p>
+        <div class="qty-controls">
+          <button class="qty-btn" onclick="updateQuantity(7, -1)">−</button>
+          <span class="qty-display" id="qty-7">0</span>
+          <button class="qty-btn" onclick="updateQuantity(7, 1)">+</button>
+        </div>
+      </div>
+    </section>
+
+  </div><!-- /product-grid -->
+
+  <!-- Order Summary -->
+  <div class="order-summary">
+    <div class="summary-header">
+      <svg class="leaf" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C8 2 5 5 5 9c0 4 3 7 7 7s7-3 7-7c0-4-3-7-7-7z"/><path d="M12 16c-2 0-4-1-5-3"/></svg>
+      <h3>ORDER SUMMARY</h3>
+      <svg class="leaf" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2C8 2 5 5 5 9c0 4 3 7 7 7s7-3 7-7c0-4-3-7-7-7z"/><path d="M12 16c-2 0-4-1-5-3"/></svg>
+    </div>
+
+    <div class="order-items" id="order-items">
+      <p class="order-empty">Select items to begin your wellness journey</p>
+    </div>
+
+    <div class="order-total-row">
+      <span class="total-label">TOTAL:</span>
+      <span class="total-amount" id="total-price">$0.00</span>
+    </div>
+
+    <form id="order-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="customer-name">FULL NAME:</label>
+          <input type="text" id="customer-name" required placeholder="Jane Smith">
+        </div>
+        <div class="form-group">
+          <label for="customer-email">EMAIL ADDRESS:</label>
+          <input type="email" id="customer-email" required placeholder="jane@example.com">
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 24px;">
+        <label for="customer-phone">PHONE NUMBER:</label>
+        <input type="tel" id="customer-phone" required placeholder="(555) 000-0000">
+      </div>
+
+      <div class="address-section">
+        <h4>SHIPPING ADDRESS</h4>
+        <div class="form-group">
+          <label for="shipping-address">STREET ADDRESS:</label>
+          <input type="text" id="shipping-address" required placeholder="123 Main St">
+        </div>
+        <div class="address-grid">
+          <div class="form-group">
+            <label for="city">CITY:</label>
+            <input type="text" id="city" required placeholder="Atlanta">
+          </div>
+          <div class="form-group">
+            <label for="state">STATE:</label>
+            <input type="text" id="state" required placeholder="GA" maxlength="2">
+          </div>
+          <div class="form-group">
+            <label for="zip-code">ZIP CODE:</label>
+            <input type="text" id="zip-code" required placeholder="30301" maxlength="10">
+          </div>
+        </div>
+      </div>
+
+      <button type="submit" id="submit-btn">ADD TO ORDER</button>
+    </form>
+
+    <div class="success-message" id="success-message"></div>
+  </div>
+</div><!-- /app -->
+
+<script>
+  const products = {
+    1: { name: "Gallon Kool Aid", price: 175.00 },
+    2: { name: "Kool Aid Single Pouch", price: 20.00 },
+    3: { name: "Sugar in Raw Infused", price: 100.00 },
+    4: { name: "Hair Tea", price: 15.00 },
+    5: { name: "Hair Oil", price: 12.00 },
+    6: { name: "Mean Green Healing Lotion", price: 55.00 },
+    7: { name: "Mean Green Spray", price: 35.00 }
+  };
+
+  let cart = {};
+
+  function updateQuantity(id, change) {
+    cart[id] = Math.max(0, (cart[id] || 0) + change);
+    const el = document.getElementById(`qty-${id}`);
+    if (el) el.textContent = cart[id];
+    updateOrderDisplay();
+  }
+
+  function updateOrderDisplay() {
+    const itemsDiv = document.getElementById('order-items');
+    const totalSpan = document.getElementById('total-price');
+    let total = 0;
+    let html = '';
+
+    for (const [id, qty] of Object.entries(cart)) {
+      if (qty > 0) {
+        const p = products[id];
+        const subtotal = p.price * qty;
+        total += subtotal;
+        html += `<div class="order-item-row"><span>${p.name} &times; ${qty}</span><span>$${subtotal.toFixed(2)}</span></div>`;
+      }
+    }
+
+    itemsDiv.innerHTML = html || '<p class="order-empty">Select items to begin your wellness journey</p>';
+    totalSpan.textContent = `$${total.toFixed(2)}`;
+  }
+
+  function showToast(message, color) {
+    const existing = document.getElementById('toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.id = 'toast';
+    toast.className = 'toast';
+    toast.style.background = color;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    setTimeout(() => toast.remove(), 4000);
+  }
+
+  function saveOrderLocally(order) {
+    const orders = JSON.parse(localStorage.getItem('calmish_orders') || '[]');
+    orders.push(order);
+    localStorage.setItem('calmish_orders', JSON.stringify(orders));
+  }
+
+  document.getElementById('order-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const itemsList = [];
+    let total = 0;
+
+    for (const [id, qty] of Object.entries(cart)) {
+      if (qty > 0) {
+        const p = products[id];
+        total += p.price * qty;
+        itemsList.push(`${p.name} × ${qty}`);
+      }
+    }
+
+    if (itemsList.length === 0) {
+      showToast('Please select at least one item.', '#D32F2F');
+      return;
+    }
+
+    const submitBtn = document.getElementById('submit-btn');
+    const successMsg = document.getElementById('success-message');
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'PROCESSING ORDER...';
+
+    const order = {
+      order_id: `CALM-${Date.now()}`,
+      customer_name: document.getElementById('customer-name').value.trim(),
+      email: document.getElementById('customer-email').value.trim(),
+      phone: document.getElementById('customer-phone').value.trim(),
+      shipping_address: document.getElementById('shipping-address').value.trim(),
+      city: document.getElementById('city').value.trim(),
+      state: document.getElementById('state').value.trim(),
+      zip_code: document.getElementById('zip-code').value.trim(),
+      items: itemsList.join(', '),
+      total: total,
+      timestamp: new Date().toISOString()
+    };
+
+    // Save to localStorage as a fallback persistence layer
+    saveOrderLocally(order);
+
+    // Show success
+    successMsg.style.display = 'block';
+    successMsg.style.background = '#B8860B';
+    successMsg.innerHTML = `
+      <h4>Order Received!</h4>
+      <p>Your order <strong>${order.order_id}</strong> is being processed. You'll receive an email confirmation once it's approved.</p>
+      <p><strong>Please note:</strong> Prices shown do not reflect the final invoiced total and exclude tax, shipping, and handling.</p>
+      <p>Allow standard processing time before your order is prepared and shipped.</p>
+    `;
+
+    // Reset cart
+    cart = {};
+    Object.keys(products).forEach(id => {
+      const el = document.getElementById(`qty-${id}`);
+      if (el) el.textContent = '0';
+    });
+    updateOrderDisplay();
+    this.reset();
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'ADD TO ORDER';
+
+    setTimeout(() => { successMsg.style.display = 'none'; }, 6000);
+  });
+</script>
+</body>
+</html>
